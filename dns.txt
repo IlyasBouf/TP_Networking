@@ -1,0 +1,63 @@
+# Mise à jour du système
+sudo apt update
+sudo apt upgrade -y
+
+# Installation du serveur DNS BIND9
+sudo apt install bind9 bind9utils bind9-doc -y
+
+# Vérifier le statut du service
+sudo systemctl status bind9
+
+# Activer BIND9 au démarrage
+sudo systemctl enable bind9
+
+# Aller dans le dossier de configuration
+cd /etc/bind
+
+# Éditer le fichier de zones locales
+sudo nano named.conf.local
+Ajouter par exemple :
+
+conf
+Copy code
+zone "universite.local" {
+    type master;
+    file "/etc/bind/db.universite";
+};
+Créer le fichier de zone :
+
+bash
+Copy code
+sudo cp db.local db.universite
+sudo nano db.universite
+Contenu exemple :
+
+dns
+Copy code
+$TTL    604800
+@       IN      SOA     ns.universite.local. admin.universite.local. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns.universite.local.
+ns      IN      A       192.168.1.10
+www     IN      A       192.168.1.20
+Vérifier la configuration :
+
+bash
+Copy code
+sudo named-checkconf
+sudo named-checkzone universite.local /etc/bind/db.universite
+Redémarrer le service :
+
+bash
+Copy code
+sudo systemctl restart bind9
+Tester le DNS :
+
+bash
+Copy code
+nslookup www.universite.local
